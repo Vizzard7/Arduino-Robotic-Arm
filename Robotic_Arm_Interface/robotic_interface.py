@@ -110,11 +110,6 @@ def scale_release_handle(event):
     
     ser.write(b"stoph\n")
     
-    
-def scale_release_handle(event):
-    
-    ser.write(b"stoph\n")
-    
 def scale_release_comphan(event):
     
     ser.write(b"stopn\n")
