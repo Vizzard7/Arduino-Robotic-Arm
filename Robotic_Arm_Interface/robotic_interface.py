@@ -5,6 +5,12 @@ from tkinter import *
 # include serial library for communication
 import serial
 
+# Support both direct script execution and package imports.
+if __package__:
+    from .servo_protocol import format_servo_angles
+else:
+    from servo_protocol import format_servo_angles
+
 # Variable for storing communication port
 
 comPort = '/dev/cu.usbmodem1101'
@@ -16,7 +22,10 @@ ser = serial.Serial(comPort, baudrate=9600, timeout=1)
 
 def servo_angle(direction_angle, elbow_angle, compression_angle, handle_angle, comphan_angle):
     
-    ser.write(f"{direction_angle},{elbow_angle},{compression_angle},{handle_angle},{comphan_angle}\n".encode())
+    message = format_servo_angles(
+        direction_angle, elbow_angle, compression_angle, handle_angle, comphan_angle
+    )
+    ser.write(message.encode())
     
 # Getting information from the scale and send it to a motors
 
@@ -30,7 +39,7 @@ def scale_angle_direction(value):
     
     comphan_angle = int(comphan_scale.get())
     
-    servo_angle(value, elbow_angle, compression_angle, handle_angle, comphan_angle)
+    servo_angle(int(value), elbow_angle, compression_angle, handle_angle, comphan_angle)
 
 # Getting information from the scale send it to a motors
 
@@ -45,7 +54,7 @@ def scale_angle_elbow(value):
     comphan_angle = int(comphan_scale.get())
     
     
-    servo_angle(direction_angle, value, compression_angle, handle_angle, comphan_angle)
+    servo_angle(direction_angle, int(value), compression_angle, handle_angle, comphan_angle)
     
 # Getting information from the scale send it to a motors
 
@@ -59,7 +68,7 @@ def scale_angle_compression(value):
     
     comphan_angle = int(comphan_scale.get())
     
-    servo_angle(direction_angle, elbow_angle, value, handle_angle, comphan_angle)
+    servo_angle(direction_angle, elbow_angle, int(value), handle_angle, comphan_angle)
 
 # Getting information from the scale and send it to a motors
     
@@ -73,7 +82,7 @@ def scale_angle_handle(value):
     
     comphan_angle = int(comphan_scale.get())
     
-    servo_angle(direction_angle, elbow_angle, compression_angle, value, comphan_angle)
+    servo_angle(direction_angle, elbow_angle, compression_angle, int(value), comphan_angle)
 
 # Getting information from the scale and send it to a motors
     
@@ -87,7 +96,7 @@ def scale_angle_comphan(value):
     
     handle_angle = int(handle_scale.get())
     
-    servo_angle(direction_angle, elbow_angle, compression_angle, handle_angle, value)
+    servo_angle(direction_angle, elbow_angle, compression_angle, handle_angle, int(value))
 
 
 # Functions for stop the motor and save their pozition
